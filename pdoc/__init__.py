@@ -1700,9 +1700,9 @@ class Function(Doc):
 
                 try:
                     exec(f'def {string}: pass', _globals, _locals)
+                    signature = inspect.signature(_locals[self.name])
                 except Exception:
                     continue
-                signature = inspect.signature(_locals[self.name])
                 if cleanup_docstring and len(strings) == 1:
                     # Remove signature from docstring variable
                     self.docstring = self.docstring.replace(strings[0], '')

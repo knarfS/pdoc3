@@ -1005,6 +1005,13 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(pdoc.Function('repeat', mod, repeat).params(), ['object', 'times'])
         self.assertEqual(pdoc.Function('slice', mod, slice).params(), ['start', 'stop', 'step'])
 
+        # Unresolvable names in docstring signatures must not raise, Python 3.14+ evaluates
+        # annotations lazily
+        class unresolved(repeat):
+            """ unresolved(p: no_such_module.Foo) -> int """
+        self.assertEqual(pdoc.Function('unresolved', mod, unresolved).params(annotate=True),
+                         ['...'])
+
         class get_sample(repeat):
             """ get_sample(self: int, pos: int) -> Tuple[int, float] """
         self.assertEqual(pdoc.Function('get_sample', mod, get_sample).params(annotate=True),
