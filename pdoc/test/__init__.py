@@ -1019,6 +1019,19 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(pdoc.Function('get_sample_2', mod, get_sample_2).return_annotation(),
                          'Tuple[int,\xa0float]')
 
+        # pybind11 >= 3.0 uses typing.SupportsInt etc.
+        class get_sample_3(repeat):
+            """ get_sample_3(self: int, pos: typing.SupportsInt | typing.SupportsIndex]) -> Tuple[int, float] """
+        self.assertEqual(
+            pdoc.Function('get_sample_3', mod, get_sample_3).params(annotate=True),
+            ['self:\xa0int', 'pos:\xa0typing.SupportsInt\xa0|\xa0typing.SupportsIndex'])
+
+        class get_sample_union(repeat):
+            """ get_sample_4(self: int, pos: typing.Union[typing.SupportsInt, typing.SupportsIndex]) -> Tuple[int, float] """
+        self.assertEqual(
+            pdoc.Function('get_sample_4', mod, get_sample_4).params(annotate=True),
+            ['self:\xa0int', 'pos:\xa0typing.SupportsInt\xa0|\xa0typing.SupportsIndex'])
+
     @unittest.skipIf(sys.version_info < (3, 8), "positional-only arguments unsupported in < py3.8")
     def test_test_Function_params_python38_specific(self):
         mod = DUMMY_PDOC_MODULE

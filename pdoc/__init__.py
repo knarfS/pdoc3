@@ -1342,6 +1342,12 @@ def _formatannotation(annot):
     'int | float | None'
     >>> _formatannotation(Union[int, float])
     'int | float'
+    >>> _formatannotation(Union[typing.SupportsInt, typing.SupportsIndex])
+    'typing.SupportsInt | typing.SupportsIndex'
+    >>> _formatannotation(Optional[typing.SupportsInt])
+    'typing.SupportsInt | None'
+    >>> _formatannotation(Any)
+    'Any'
     >>> from typing import Callable
     >>> _formatannotation(Callable[[Optional[int]], float])
     'Callable[[int | None], float]'
@@ -1369,6 +1375,10 @@ def _formatannotation(annot):
             return force_repr(t)
         # typing.NewType('T', foo) -> T
         module = getattr(a, '__module__', '')
+        # Classes living in `typing` (e.g. typing.SupportsInt, typing.Protocol subclasses):
+        # inspect.formatannotation() would return "<class 'SupportsInt'>"
+        if module == 'typing' and isinstance(a, type) and repr(a).startswith('<class '):
+            return force_repr(f'typing.{a.__qualname__}')
         if module == 'typing' and getattr(a, '__qualname__', '').startswith('NewType.'):
             return force_repr(a.__name__)
         # nptyping.types._ndarray.NDArray -> NDArray[(Any,), Int[64]]  # GH-231
@@ -1702,7 +1712,6 @@ class Function(Doc):
     @property
     def refname(self) -> str:
         return f'{self.cls.refname if self.cls else self.module.refname}.{self.name}'
-
 
 class Variable(Doc):
     """
